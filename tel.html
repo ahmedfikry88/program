@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <title>تحصيل الدش — الموبايل</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #cbd5e1;
+            --border-light: #e2e8f0;
+            --primary: #1d4ed8;
+            --blue-bg: #eff6ff;
+            --blue-border: #bfdbfe;
+            --green: #059669;
+            --green-bg: #ecfdf5;
+            --green-border: #a7f3d0;
+            --red: #dc2626;
+            --red-bg: #fef2f2;
+            --red-border: #fecaca;
+            --amber: #b45309;
+            --amber-bg: #fffbeb;
+            --amber-border: #fde68a;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, Tahoma, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            padding-bottom: 84px;
+            line-height: 1.45;
+        }
+        input, select, button, textarea { font-family: inherit; }
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        .app-header {
+            position: sticky; top: 0; z-index: 30;
+            background: var(--card);
+            border-bottom: 1px solid var(--border-light);
+            padding: 10px 12px;
+        }
+        .header-top {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+        }
+        .brand { display: flex; align-items: center; gap: 8px; }
+        .brand-icon {
+            width: 34px; height: 34px; border-radius: 9px;
+            background: var(--primary); color: #fff;
+            display: flex; align-items: center; justify-content: center; font-size: 17px;
+        }
+        .brand h1 { font-size: 15.5px; font-weight: 800; }
+        .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+
+        .month-pill {
+            display: flex; align-items: center; gap: 4px;
+            background: var(--blue-bg); border: 1px solid var(--blue-border);
+            border-radius: 9px; padding: 4px 8px;
+        }
+        .month-pill select {
+            border: none; background: transparent; color: var(--primary);
+            font-weight: 800; font-size: 12.5px; outline: none;
+        }
+
+        .stats-row {
+            margin-top: 8px;
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+        }
+        .stat-box {
+            border-radius: 8px; padding: 6px 8px; text-align: center;
+            background: #f8fafc; border: 1px solid var(--border-light);
+        }
+        .stat-box.green { background: var(--green-bg); border-color: var(--green-border); color: var(--green); }
+        .stat-box.red { background: var(--red-bg); border-color: var(--red-border); color: var(--red); }
+        .stat-box span { display: block; font-size: 10.5px; font-weight: 700; opacity: 0.85; }
+        .stat-box strong { font-size: 13px; font-weight: 800; }
+
+        .search-bar {
+            padding: 10px 12px 6px;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .search-row { display: flex; gap: 6px; }
+        .search-input {
+            flex: 1; padding: 9px 12px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--card); font-size: 14px;
+        }
+        .search-input:focus { outline: none; border-color: var(--primary); }
+        .area-select {
+            padding: 9px 8px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--card);
+            font-size: 12.5px; font-weight: 700; max-width: 130px;
+        }
+
+        .chips-row {
+            display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px;
+            scrollbar-width: none;
+        }
+        .chips-row::-webkit-scrollbar { display: none; }
+        .chip {
+            flex: 0 0 auto; padding: 6px 12px; border-radius: 999px;
+            border: 1px solid var(--border-light); background: var(--card);
+            color: #334155; font-size: 12px; font-weight: 700; cursor: pointer;
+        }
+        .chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+        .list-wrap { padding: 4px 12px; display: flex; flex-direction: column; gap: 8px; }
+
+        .sub-card {
+            background: var(--card);
+            border: 1px solid var(--border-light);
+            border-radius: 12px;
+            padding: 11px 12px;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .sub-card.is-paid { border-right: 4px solid var(--green); }
+        .sub-card.is-due { border-right: 4px solid var(--red); }
+
+
+        .card-head {
+            display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+        }
+        .card-title-group { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
+        .serial-badge {
+            flex: 0 0 auto; min-width: 28px; height: 28px; border-radius: 8px;
+            background: #f1f5f9; color: #334155; font-size: 12px; font-weight: 800;
+            display: flex; align-items: center; justify-content: center;
+        }
+        .sub-name { font-size: 14.5px; font-weight: 800; word-break: break-word; }
+        .sub-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+        .fee-tag {
+            display: inline-block; background: #f3e8ff; color: #6d28d9;
+            font-size: 10.5px; font-weight: 800; padding: 1px 6px; border-radius: 6px; margin-right: 4px;
+        }
+
+        .status-pill {
+            flex: 0 0 auto; padding: 3px 8px; border-radius: 7px;
+            font-size: 11.5px; font-weight: 800;
+        }
+        .status-pill.ok { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-border); }
+        .status-pill.due { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-border); }
+        .status-pill.part { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+
+        .debt-line {
+            margin-top: 6px; font-size: 11.5px; color: var(--red); font-weight: 700;
+            background: var(--red-bg); border-radius: 7px; padding: 4px 8px;
+        }
+
+        .card-actions {
+            margin-top: 9px;
+            display: grid; grid-template-columns: 1fr auto auto auto; gap: 6px;
+        }
+        .btn {
+            border: 1px solid var(--border); background: #f8fafc; color: #0f172a;
+            border-radius: 9px; padding: 8px 10px; font-size: 12.5px; font-weight: 800;
+            cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+            text-decoration: none;
+        }
+        .btn-pay { background: var(--green); color: #fff; border-color: var(--green); }
+        .btn-unpay { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+        .btn-wa { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .btn-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
+            background: var(--card); border-top: 1px solid var(--border-light);
+            display: grid; grid-template-columns: repeat(4, 1fr);
+            padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 6px;
+        }
+        .nav-btn {
+            border: none; background: transparent; color: #334155;
+            font-size: 11px; font-weight: 800; padding: 5px 4px; border-radius: 8px;
+            cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
+        }
+        .nav-btn.active { background: var(--blue-bg); color: var(--primary); }
+
+        .backdrop {
+            position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+            z-index: 50; display: flex; align-items: flex-end; justify-content: center;
+        }
+        .sheet {
+            background: var(--card); width: 100%; max-width: 560px;
+            border-radius: 18px 18px 0 0; padding: 16px;
+            max-height: 90vh; overflow-y: auto;
+        }
+        .backdrop.center-modal { align-items: center; padding: 14px; }
+        .backdrop.center-modal .sheet { border-radius: 14px; }
+        .sheet-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-light);
+        }
+        .sheet-head h3 { font-size: 15.5px; font-weight: 800; }
+
+        .months-grid {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px;
+        }
+        .m-tile {
+            border: 1px solid var(--border); border-radius: 10px; padding: 7px 6px; text-align: center;
+            background: var(--red-bg);
+        }
+        .m-tile.paid { background: var(--green-bg); border-color: var(--green-border); }
+        .m-tile.part { background: var(--amber-bg); border-color: var(--amber-border); }
+        .m-tile label { display: block; font-size: 11px; font-weight: 800; margin-bottom: 4px; }
+        .m-tile input {
+            width: 100%; text-align: center; border: 1px solid var(--border);
+            border-radius: 6px; padding: 4px; font-size: 13px; font-weight: 800; background: #fff;
+        }
+
+        .field { margin-bottom: 10px; }
+        .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 4px; color: #334155; }
+        .field input, .field textarea {
+            width: 100%; padding: 9px 10px; border: 1px solid var(--border); border-radius: 9px; font-size: 13.5px;
+        }
+        .field textarea { min-height: 110px; }
+
+        .toast {
+            position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+            background: #0f172a; color: #fff; padding: 8px 16px; border-radius: 999px;
+            font-size: 12.5px; font-weight: 800; z-index: 60; display: none; white-space: nowrap;
+        }
+        .toast.show { display: block; }
+        .hidden { display: none !important; }
+        .empty { text-align: center; padding: 36px 14px; color: var(--muted); font-weight: 700; font-size: 13.5px; }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="header-top">
+            <div class="brand">
+                <div class="brand-icon">📡</div>
+                <div>
+                    <h1>تحصيل الدش</h1>
+                    <small id="fee-caption">الاشتراك العام: 40 ج.م</small>
+                </div>
+            </div>
+            <div class="month-pill">
+                <span>📅</span>
+                <select id="active-month-sel"></select>
+            </div>
+        </div>
+        <div class="stats-row">
+            <div class="stat-box">
+                <span>المشتركين</span>
+                <strong id="st-total">0</strong>
+            </div>
+            <div class="stat-box green">
+                <span>سددوا الشهر</span>
+                <strong id="st-paid">0 (0)</strong>
+            </div>
+            <div class="stat-box red">
+                <span>المتأخرات</span>
+                <strong id="st-due">0 ج.م</strong>
+            </div>
+        </div>
+    </header>
+
+    <section class="search-bar">
+        <div class="search-row">
+            <input type="text" id="search-box" class="search-input" placeholder="🔍 ابحث بالرقم أو الاسم أو التليفون...">
+            <select id="area-sel" class="area-select">
+                <option value="__ALL__">كل العمارات</option>
+            </select>
+        </div>
+        <div class="chips-row">
+            <button type="button" class="chip active" data-filter="all">الكل</button>
+            <button type="button" class="chip" data-filter="debtors">المتأخرين</button>
+            <button type="button" class="chip" data-filter="paid">الخالصين</button>
+            <button type="button" class="chip" data-filter="custom">اشتراك خاص</button>
+        </div>
+    </section>
+
+    <main id="list-wrap" class="list-wrap"></main>
+
+    <nav class="bottom-nav">
+        <button type="button" class="nav-btn active" id="nav-list">
+            <span>📋</span>
+            <span>المشتركين</span>
+        </button>
+        <button type="button" class="nav-btn" id="nav-add">
+            <span>➕</span>
+            <span>إضافة</span>
+        </button>
+        <button type="button" class="nav-btn" id="nav-export">
+            <span>💾</span>
+            <span>تصدير JSON</span>
+        </button>
+        <button type="button" class="nav-btn" id="nav-import">
+            <span>📤</span>
+            <span>استيراد</span>
+        </button>
+        <input type="file" id="file-import" accept=".json" class="hidden">
+    </nav>
+
+    <!-- Sheet: Details & 12 months -->
+    <div id="sheet-detail" class="backdrop center-modal hidden">
+        <div class="sheet">
+            <div class="sheet-head">
+                <h3 id="detail-title">✏️ تعديل بيانات المشترك</h3>
+                <button type="button" class="btn" onclick="closeSheet('sheet-detail')">✕</button>
+            </div>
+            <input type="hidden" id="detail-id">
+            <div id="months-grid" class="months-grid"></div>
+            <div class="field">
+                <label>الاسم</label>
+                <input type="text" id="detail-name">
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="field">
+                    <label>التليفون</label>
+                    <input type="text" id="detail-phone">
+                </div>
+                <div class="field">
+                    <label>اشتراك خاص (0 = عام)</label>
+                    <input type="number" id="detail-fee" min="0">
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="field">
+                    <label>العمارة / ملاحظة</label>
+                    <input type="text" id="detail-note">
+                </div>
+                <div class="field">
+                    <label>الترتيب (م)</label>
+                    <input type="number" id="detail-serial" min="1">
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <button type="button" id="btn-save-detail" class="btn btn-primary">✔ حفظ التعديلات</button>
+                <button type="button" id="btn-delete-detail" class="btn btn-unpay">🗑️ حذف المشترك</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sheet: Add subscribers -->
+    <div id="sheet-add" class="backdrop hidden">
+        <div class="sheet">
+            <div class="sheet-head">
+                <h3>➕ إضافة مشترك أو مجموعة</h3>
+                <button type="button" class="btn" onclick="closeSheet('sheet-add')">✕</button>
+            </div>
+            <div class="field">
+                <label>كل مشترك في سطر (الاسم - التليفون - العمارة):</label>
+                <textarea id="add-lines" placeholder="أحمد محمود - 01012345678 - عمارة 1"></textarea>
+            </div>
+            <div class="field">
+                <label>عمارة افتراضية (اختياري)</label>
+                <input type="text" id="add-area" placeholder="مثال: عمارة 3">
+            </div>
+            <button type="button" id="btn-save-add" class="btn btn-primary" style="width:100%;">✔ حفظ وإضافة</button>
+        </div>
+    </div>
+
+    <div id="toast" class="toast">✔ تم الحفظ</div>
+
+    <script>
+        (function() {
+            const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+            const STORAGE_KEY = "satellite_tv_subscriptions_v1";
+
+            let state = {
+                monthlyFee: 40,
+                activeBillingMonth: new Date().getMonth(),
+                subscribers: []
+            };
+            let currentFilter = "all";
+            let currentArea = "__ALL__";
+            let toastTimer = null;
+
+            function toast(msg) {
+                const el = document.getElementById("toast");
+                el.textContent = msg;
+                el.classList.add("show");
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => el.classList.remove("show"), 1500);
+            }
+
+            function esc(s) {
+                return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+            }
+
+            function getSubFee(sub) {
+                return (sub && sub.customFee > 0) ? sub.customFee : state.monthlyFee;
+            }
+
+            function getArea(note) {
+                const clean = String(note || "").trim();
+                return clean ? clean.split(/[-–—،,]/)[0].trim() : "";
+            }
+
+            function calcStats(sub) {
+                const fee = getSubFee(sub);
+                const cutoff = state.activeBillingMonth;
+                const p = sub.payments || Array(12).fill(0);
+                let totalPaid = 0;
+                for (let i = 0; i < 12; i++) totalPaid += (p[i] || 0);
+                const diff = totalPaid - (cutoff + 1) * fee;
+                let totalDue = 0;
+                const unpaidMonths = [];
+                if (diff < 0) {
+                    totalDue = -diff;
+                    let pool = totalPaid;
+                    for (let i = 0; i <= cutoff; i++) {
+                        if (pool >= fee) pool -= fee;
+                        else if (pool > 0) { unpaidMonths.push(MONTHS[i] + " (" + (fee - pool) + ")"); pool = 0; }
+                        else unpaidMonths.push(MONTHS[i]);
+                    }
+                }
+                return { totalPaid, totalDue, unpaidMonths };
+            }
+
+            function saveState(notify) {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                    if (notify) toast("✔ تم الحفظ");
+                } catch (e) {}
+            }
+
+            function loadState() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const p = JSON.parse(raw);
+                        state.monthlyFee = Math.max(1, Math.round(Number(p.monthlyFee) || 40));
+                        const bm = Number(p.activeBillingMonth);
+                        state.activeBillingMonth = (Number.isInteger(bm) && bm >= 0 && bm <= 11) ? bm : new Date().getMonth();
+                        state.subscribers = Array.isArray(p.subscribers) ? p.subscribers.map(s => ({
+                            id: s.id || (Date.now() + Math.random()),
+                            name: s.name || "",
+                            phone: s.phone || "",
+                            note: s.note || "",
+                            customFee: (Number(s.customFee) > 0) ? Math.round(Number(s.customFee)) : 0,
+                            payments: Array.isArray(s.payments) ? s.payments.map(v => Number(v) || 0) : Array(12).fill(0)
+                        })) : [];
+                    }
+                } catch (e) {}
+                document.getElementById("fee-caption").textContent = "الاشتراك العام: " + state.monthlyFee + " ج.م";
+            }
+
+            function refreshMonthSelect() {
+                const sel = document.getElementById("active-month-sel");
+                sel.innerHTML = MONTHS.map((m, i) => '<option value="' + i + '">' + m + '</option>').join("");
+                sel.value = String(state.activeBillingMonth);
+            }
+
+            function refreshAreas() {
+                const set = new Set();
+                state.subscribers.forEach(s => { const a = getArea(s.note); if (a) set.add(a); });
+                const sel = document.getElementById("area-sel");
+                const prev = sel.value || "__ALL__";
+                sel.innerHTML = '<option value="__ALL__">كل العمارات</option>' +
+                    Array.from(set).sort((a, b) => a.localeCompare(b, "ar")).map(a => '<option value="' + esc(a) + '">' + esc(a) + '</option>').join("");
+                sel.value = Array.from(sel.options).some(o => o.value === prev) ? prev : "__ALL__";
+                currentArea = sel.value;
+            }
+
+            function refreshStats() {
+                const m = state.activeBillingMonth;
+                let paidCnt = 0, collected = 0, totalDue = 0;
+                state.subscribers.forEach(sub => {
+                    const fee = getSubFee(sub);
+                    const val = sub.payments[m] || 0;
+                    collected += val;
+                    if (val >= fee) paidCnt++;
+                    const st = calcStats(sub);
+                    totalDue += st.totalDue;
+                });
+                document.getElementById("st-total").textContent = state.subscribers.length;
+                document.getElementById("st-paid").textContent = paidCnt + " (" + collected + ")";
+                document.getElementById("st-due").textContent = totalDue + " ج.م";
+            }
+
+            function buildWaUrl(sub, st) {
+                const phoneDigits = String(sub.phone || "").replace(/\D/g, "");
+                const intlPhone = phoneDigits.startsWith("01") ? "20" + phoneDigits : phoneDigits;
+                const mName = MONTHS[state.activeBillingMonth];
+                const fee = getSubFee(sub);
+                const msg = st.totalDue > 0
+                    ? "مرحباً أ/ " + sub.name + "، اشتراك الدش (" + fee + " ج.م/شهر) مستحق عن شهر " + mName + "، إجمالي المتأخرات: " + st.totalDue + " ج.م (" + st.unpaidMonths.join(" - ") + ")."
+                    : "مرحباً أ/ " + sub.name + "، تم تسجيل سداد اشتراك الدش لشهر " + mName + " بنجاح. شكراً لحضرتك.";
+                return "https://wa.me/" + (intlPhone ? intlPhone + "?" : "?") + "text=" + encodeURIComponent(msg);
+            }
+
+            function renderList() {
+                const wrap = document.getElementById("list-wrap");
+                const q = document.getElementById("search-box").value.trim().toLowerCase();
+                const m = state.activeBillingMonth;
+                const cards = [];
+
+                state.subscribers.forEach((sub, idx) => {
+                    const serial = idx + 1;
+                    if (q) {
+                        const hit = String(serial) === q ||
+                            (sub.name || "").toLowerCase().includes(q) ||
+                            (sub.phone || "").includes(q) ||
+                            (sub.note || "").toLowerCase().includes(q);
+                        if (!hit) return;
+                    }
+                    if (currentArea !== "__ALL__" && getArea(sub.note) !== currentArea) return;
+
+                    const st = calcStats(sub);
+                    if (currentFilter === "debtors" && st.totalDue === 0) return;
+                    if (currentFilter === "paid" && st.totalDue !== 0) return;
+                    if (currentFilter === "custom" && !(sub.customFee > 0)) return;
+
+                    const fee = getSubFee(sub);
+                    const curVal = sub.payments[m] || 0;
+                    const isPaidMonth = curVal >= fee;
+                    const statusClass = st.totalDue === 0 ? "ok" : (curVal > 0 ? "part" : "due");
+                    const statusText = st.totalDue === 0 ? "✔ خالص" : ("عليه " + st.totalDue + " ج.م");
+                    const cardClass = st.totalDue === 0 ? "is-paid" : "is-due";
+                    const meta = [sub.phone, sub.note].filter(Boolean).join(" • ");
+                    const feeTag = sub.customFee > 0 ? '<span class="fee-tag">' + fee + ' ج.م</span>' : '';
+
+                    cards.push(
+                        '<article class="sub-card ' + cardClass + '" data-card-id="' + sub.id + '">' +
+                        '<div class="card-head" data-select-card="' + sub.id + '">' +
+                        '<div class="card-title-group">' +
+                        '<div class="serial-badge">' + serial + '</div>' +
+                        '<div>' +
+                        '<div class="sub-name">' + esc(sub.name) + feeTag + '</div>' +
+                        (meta ? '<div class="sub-meta">' + esc(meta) + '</div>' : '') +
+                        '</div></div>' +
+                        '<span class="status-pill ' + statusClass + '">' + statusText + '</span>' +
+                        '</div>' +
+                        (st.unpaidMonths.length ? '<div class="debt-line">متأخر: ' + esc(st.unpaidMonths.join(" - ")) + '</div>' : '') +
+                        '<div class="card-actions">' +
+                        (isPaidMonth
+                            ? '<button type="button" class="btn btn-unpay" data-toggle-pay="' + sub.id + '">↩ إلغاء ' + MONTHS[m] + ' (' + curVal + ')</button>'
+                            : '<button type="button" class="btn btn-pay" data-toggle-pay="' + sub.id + '">✔ تحصيل ' + MONTHS[m] + ' (' + fee + ')</button>') +
+                        '<a class="btn btn-wa" href="' + buildWaUrl(sub, st) + '" target="_blank" rel="noopener">واتساب</a>' +
+                        (sub.phone ? '<a class="btn" href="tel:' + esc(sub.phone) + '">📞</a>' : '') +
+                        '<button type="button" class="btn" data-open-detail="' + sub.id + '">الشهور</button>' +
+                        '</div></article>'
+                    );
+                });
+
+                wrap.innerHTML = cards.length ? cards.join("") : '<div class="empty">لا يوجد مشتركين مطابقين.</div>';
+            }
+
+            window.closeSheet = function(id) {
+                document.getElementById(id).classList.add("hidden");
+            };
+
+            function openDetail(id) {
+                const sub = state.subscribers.find(s => String(s.id) === String(id));
+                if (!sub) return;
+                const fee = getSubFee(sub);
+                document.getElementById("detail-id").value = sub.id;
+                document.getElementById("detail-title").textContent = sub.name;
+                document.getElementById("detail-name").value = sub.name;
+                document.getElementById("detail-phone").value = sub.phone || "";
+                document.getElementById("detail-fee").value = sub.customFee || 0;
+                document.getElementById("detail-note").value = sub.note || "";
+                const curIdx = state.subscribers.findIndex(s => String(s.id) === String(sub.id));
+                document.getElementById("detail-serial").max = String(Math.max(1, state.subscribers.length));
+                document.getElementById("detail-serial").value = curIdx >= 0 ? String(curIdx + 1) : "";
+
+                const grid = document.getElementById("months-grid");
+                grid.innerHTML = MONTHS.map((mName, idx) => {
+                    const v = sub.payments[idx] || 0;
+                    const cls = v >= fee ? "paid" : (v > 0 ? "part" : "");
+                    return '<div class="m-tile ' + cls + '">' +
+                        '<label>' + mName + '</label>' +
+                        '<input type="number" min="0" data-m="' + idx + '" value="' + v + '">' +
+                        '</div>';
+                }).join("");
+                document.getElementById("sheet-detail").classList.remove("hidden");
+            }
+
+            document.getElementById("active-month-sel").addEventListener("change", function() {
+                state.activeBillingMonth = Number(this.value);
+                saveState(false);
+                refreshStats();
+                renderList();
+            });
+            document.getElementById("search-box").addEventListener("input", renderList);
+            document.getElementById("area-sel").addEventListener("change", function() { currentArea = this.value; renderList(); });
+            document.querySelectorAll(".chip").forEach(btn => {
+                btn.addEventListener("click", function() {
+                    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+                    this.classList.add("active");
+                    currentFilter = this.getAttribute("data-filter");
+                    renderList();
+                });
+            });
+
+            document.getElementById("list-wrap").addEventListener("click", function(e) {
+                const selHead = e.target.closest("[data-select-card]");
+                if (selHead) {
+                    openDetail(selHead.getAttribute("data-select-card"));
+                    return;
+                }
+                const payBtn = e.target.closest("[data-toggle-pay]");
+                if (payBtn) {
+                    const sub = state.subscribers.find(s => String(s.id) === String(payBtn.getAttribute("data-toggle-pay")));
+                    if (!sub) return;
+                    const m = state.activeBillingMonth;
+                    const fee = getSubFee(sub);
+                    sub.payments[m] = (sub.payments[m] || 0) >= fee ? 0 : fee;
+                    saveState(true);
+                    refreshStats();
+                    renderList();
+                    return;
+                }
+                const detBtn = e.target.closest("[data-open-detail]");
+                if (detBtn) openDetail(detBtn.getAttribute("data-open-detail"));
+            });
+
+            document.getElementById("btn-save-detail").addEventListener("click", function() {
+                const id = document.getElementById("detail-id").value;
+                const sub = state.subscribers.find(s => String(s.id) === String(id));
+                if (!sub) return;
+                const name = document.getElementById("detail-name").value.trim();
+                if (!name) return alert("اكتب اسم المشترك");
+                sub.name = name;
+                sub.phone = document.getElementById("detail-phone").value.trim();
+                sub.customFee = Math.max(0, Math.round(Number(document.getElementById("detail-fee").value) || 0));
+                sub.note = document.getElementById("detail-note").value.trim();
+                document.querySelectorAll("#months-grid input[data-m]").forEach(inp => {
+                    const m = Number(inp.getAttribute("data-m"));
+                    sub.payments[m] = Math.max(0, Number(inp.value) || 0);
+                });
+                const reqSerial = Math.round(Number(document.getElementById("detail-serial").value));
+                const curIdx = state.subscribers.findIndex(s => String(s.id) === String(id));
+                if (curIdx >= 0 && reqSerial >= 1) {
+                    const targetIdx = Math.min(state.subscribers.length - 1, reqSerial - 1);
+                    if (targetIdx !== curIdx) {
+                        const [movedSub] = state.subscribers.splice(curIdx, 1);
+                        state.subscribers.splice(targetIdx, 0, movedSub);
+                    }
+                }
+                saveState(true);
+                refreshAreas();
+                refreshStats();
+                renderList();
+                closeSheet("sheet-detail");
+            });
+
+            document.getElementById("btn-delete-detail").addEventListener("click", function() {
+                const id = document.getElementById("detail-id").value;
+                const sub = state.subscribers.find(s => String(s.id) === String(id));
+                if (!sub || !confirm('حذف "' + sub.name + '"؟')) return;
+                state.subscribers = state.subscribers.filter(s => String(s.id) !== String(id));
+                saveState(true);
+                refreshAreas();
+                refreshStats();
+                renderList();
+                closeSheet("sheet-detail");
+            });
+
+            document.getElementById("nav-add").addEventListener("click", function() {
+                document.getElementById("add-lines").value = "";
+                document.getElementById("add-area").value = "";
+                document.getElementById("sheet-add").classList.remove("hidden");
+            });
+
+            document.getElementById("btn-save-add").addEventListener("click", function() {
+                const lines = document.getElementById("add-lines").value.split(/\r?\n/);
+                const defArea = document.getElementById("add-area").value.trim();
+                let added = 0;
+                lines.forEach((line, idx) => {
+                    const t = line.trim();
+                    if (!t) return;
+                    const parts = t.split(/\t+|\s+[-–—]\s+|،/).map(x => x.trim()).filter(Boolean);
+                    const name = parts[0] || "";
+                    if (!name) return;
+                    let phone = "", notes = [];
+                    for (let i = 1; i < parts.length; i++) {
+                        const d = parts[i].replace(/\D/g, "");
+                        if (!phone && /^01[0125]\d{8}$/.test(d)) phone = d;
+                        else notes.push(parts[i]);
+                    }
+                    state.subscribers.push({
+                        id: Date.now() + idx + Math.random(),
+                        name, phone, note: notes.join(" - ") || defArea,
+                        customFee: 0, payments: Array(12).fill(0)
+                    });
+                    added++;
+                });
+                if (added > 0) {
+                    saveState(false);
+                    refreshAreas();
+                    refreshStats();
+                    renderList();
+                    closeSheet("sheet-add");
+                    toast("✔ تم إضافة " + added);
+                }
+            });
+
+            document.getElementById("nav-export").addEventListener("click", function() {
+                const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+                const a = document.createElement("a");
+                a.href = URL.createObjectURL(blob);
+                a.download = "نسخة_اشتراكات_الدش_" + new Date().toISOString().slice(0, 10) + ".json";
+                a.click();
+                toast("💾 تم التصدير");
+            });
+
+            document.getElementById("nav-import").addEventListener("click", function() {
+                document.getElementById("file-import").click();
+            });
+
+            document.getElementById("file-import").addEventListener("change", function(e) {
+                const f = e.target.files[0];
+                if (!f) return;
+                const r = new FileReader();
+                r.onload = function(ev) {
+                    try {
+                        const data = JSON.parse(ev.target.result);
+                        if (data && Array.isArray(data.subscribers)) {
+                            state.monthlyFee = Math.max(1, Math.round(Number(data.monthlyFee) || 40));
+                            state.subscribers = data.subscribers.map(s => ({
+                                id: s.id || (Date.now() + Math.random()),
+                                name: s.name || "",
+                                phone: s.phone || "",
+                                note: s.note || "",
+                                customFee: (Number(s.customFee) > 0) ? Math.round(Number(s.customFee)) : 0,
+                                payments: Array.isArray(s.payments) ? s.payments.map(v => Number(v) || 0) : Array(12).fill(0)
+                            }));
+                            saveState(false);
+                            refreshMonthSelect();
+                            refreshAreas();
+                            refreshStats();
+                            renderList();
+                            toast("✔ تم الاستيراد");
+                        }
+                    } catch (err) { alert("ملف غير صالح"); }
+                    e.target.value = "";
+                };
+                r.readAsText(f);
+            });
+
+            loadState();
+            refreshMonthSelect();
+            refreshAreas();
+            refreshStats();
+            renderList();
+        })();
+    </script>
+</body>
+</html>
