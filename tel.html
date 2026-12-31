@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
     <title>تحصيل الدش — الموبايل</title>
     <style>
         :root {
@@ -29,31 +28,26 @@
             --amber-border: #fde68a;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        html, body {
+        body {
             font-family: -apple-system, BlinkMacSystemFont, Tahoma, Arial, sans-serif;
             background: var(--bg);
             color: var(--text);
-            padding-bottom: 84px;
+            padding-bottom: 88px;
             line-height: 1.45;
-            overflow-x: clip;
         }
         input, select, button, textarea { font-family: inherit; }
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; }
 
-        .sticky-top {
-            position: sticky; top: 0; z-index: 30;
-            background: var(--bg);
-            border-bottom: 1px solid var(--border-light);
-        }
         .app-header {
+            position: sticky; top: 0; z-index: 30;
             background: var(--card);
             border-bottom: 1px solid var(--border-light);
             padding: 10px 12px;
         }
         .header-top {
-            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
         }
         .brand { display: flex; align-items: center; gap: 8px; }
         .brand-icon {
@@ -63,6 +57,16 @@
         }
         .brand h1 { font-size: 15.5px; font-weight: 800; }
         .brand small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; }
+
+        .header-right {
+            display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+        }
+        .date-pill {
+            background: #f8fafc; border: 1px solid var(--border-light);
+            border-radius: 9px; padding: 4px 8px; text-align: right; line-height: 1.2;
+        }
+        .date-pill strong { display: block; font-size: 11px; font-weight: 800; color: var(--text); }
+        .date-pill span { font-size: 10px; color: var(--muted); direction: ltr; display: inline-block; }
 
         .month-pill {
             display: flex; align-items: center; gap: 4px;
@@ -88,7 +92,9 @@
         .stat-box strong { font-size: 13px; font-weight: 800; }
 
         .search-bar {
+            position: sticky; top: var(--header-h, 118px); z-index: 25;
             background: var(--bg);
+            border-bottom: 1px solid var(--border-light);
             padding: 8px 12px 8px;
             display: flex; flex-direction: column; gap: 8px;
         }
@@ -116,7 +122,7 @@
         }
         .chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
 
-        .list-wrap { padding: 8px 12px 4px; display: flex; flex-direction: column; gap: 8px; }
+        .list-wrap { padding: 4px 12px; display: flex; flex-direction: column; gap: 8px; }
 
         .sub-card {
             background: var(--card);
@@ -176,12 +182,12 @@
         .bottom-nav {
             position: fixed; bottom: 0; left: 0; right: 0; z-index: 35;
             background: var(--card); border-top: 1px solid var(--border-light);
-            display: grid; grid-template-columns: repeat(4, 1fr);
-            padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); gap: 6px;
+            display: grid; grid-template-columns: repeat(5, 1fr);
+            padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); gap: 4px;
         }
         .nav-btn {
             border: none; background: transparent; color: #334155;
-            font-size: 11px; font-weight: 800; padding: 5px 4px; border-radius: 8px;
+            font-size: 10.5px; font-weight: 800; padding: 5px 2px; border-radius: 8px;
             cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
         }
         .nav-btn.active { background: var(--blue-bg); color: var(--primary); }
@@ -225,8 +231,23 @@
         }
         .field textarea { min-height: 110px; }
 
+        .calc-screen {
+            background: #f8fafc; border: 1px solid var(--border); border-radius: 12px;
+            padding: 10px 12px; margin-bottom: 10px; text-align: left; direction: ltr;
+        }
+        .calc-expr { font-size: 12px; color: var(--muted); min-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .calc-val { font-size: 26px; font-weight: 800; color: var(--text); }
+        .calc-keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; }
+        .calc-key {
+            border: 1px solid var(--border); background: #fff; color: var(--text);
+            border-radius: 10px; padding: 13px 6px; font-size: 16px; font-weight: 800; cursor: pointer;
+        }
+        .calc-key.op { background: #e2e8f0; color: var(--primary); }
+        .calc-key.eq { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .calc-foot { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 10px; }
+
         .toast {
-            position: fixed; bottom: 78px; left: 50%; transform: translateX(-50%);
+            position: fixed; bottom: 82px; left: 50%; transform: translateX(-50%);
             background: #0f172a; color: #fff; padding: 8px 16px; border-radius: 999px;
             font-size: 12.5px; font-weight: 800; z-index: 60; display: none; white-space: nowrap;
         }
@@ -234,10 +255,11 @@
         .hidden { display: none !important; }
         .empty { text-align: center; padding: 36px 14px; color: var(--muted); font-weight: 700; font-size: 13.5px; }
     </style>
+    <link rel="manifest" href="./manifest.webmanifest">
+    <meta name="theme-color" content="#1d4ed8">
 </head>
 <body>
 
-    <div class="sticky-top">
     <header class="app-header">
         <div class="header-top">
             <div class="brand">
@@ -247,9 +269,15 @@
                     <small id="fee-caption">الاشتراك العام: 40 ج.م</small>
                 </div>
             </div>
-            <div class="month-pill">
-                <span>📅</span>
-                <select id="active-month-sel"></select>
+            <div class="header-right">
+                <div class="date-pill" aria-live="polite">
+                    <strong id="live-date">--</strong>
+                    <span id="live-time">--:--</span>
+                </div>
+                <div class="month-pill">
+                    <span>📅</span>
+                    <select id="active-month-sel"></select>
+                </div>
             </div>
         </div>
         <div class="stats-row">
@@ -282,7 +310,6 @@
             <button type="button" class="chip" data-filter="custom">اشتراك خاص</button>
         </div>
     </section>
-    </div>
 
     <main id="list-wrap" class="list-wrap"></main>
 
@@ -291,13 +318,17 @@
             <span>📋</span>
             <span>المشتركين</span>
         </button>
+        <button type="button" class="nav-btn" id="nav-calc">
+            <span>🧮</span>
+            <span>حاسبة</span>
+        </button>
         <button type="button" class="nav-btn" id="nav-add">
             <span>➕</span>
             <span>إضافة</span>
         </button>
         <button type="button" class="nav-btn" id="nav-export">
             <span>💾</span>
-            <span>تصدير JSON</span>
+            <span>تصدير</span>
         </button>
         <button type="button" class="nav-btn" id="nav-import">
             <span>📤</span>
@@ -306,7 +337,48 @@
         <input type="file" id="file-import" accept=".json" class="hidden">
     </nav>
 
-    <!-- Sheet: Details & 12 months -->
+    <div id="sheet-calc" class="backdrop hidden">
+        <div class="sheet">
+            <div class="sheet-head">
+                <h3>🧮 آلة حاسبة سريعة</h3>
+                <button type="button" class="btn" onclick="closeSheet('sheet-calc')">✕</button>
+            </div>
+            <div class="calc-screen">
+                <div class="calc-expr" id="calc-expr"></div>
+                <div class="calc-val" id="calc-val">0</div>
+            </div>
+            <div class="calc-keys">
+                <button type="button" class="calc-key op" data-calc="clear">C</button>
+                <button type="button" class="calc-key op" data-calc="back">⌫</button>
+                <button type="button" class="calc-key op" data-calc="/">÷</button>
+                <button type="button" class="calc-key op" data-calc="*">×</button>
+
+                <button type="button" class="calc-key" data-calc="7">7</button>
+                <button type="button" class="calc-key" data-calc="8">8</button>
+                <button type="button" class="calc-key" data-calc="9">9</button>
+                <button type="button" class="calc-key op" data-calc="-">-</button>
+
+                <button type="button" class="calc-key" data-calc="4">4</button>
+                <button type="button" class="calc-key" data-calc="5">5</button>
+                <button type="button" class="calc-key" data-calc="6">6</button>
+                <button type="button" class="calc-key op" data-calc="+">+</button>
+
+                <button type="button" class="calc-key" data-calc="1">1</button>
+                <button type="button" class="calc-key" data-calc="2">2</button>
+                <button type="button" class="calc-key" data-calc="3">3</button>
+                <button type="button" class="calc-key eq" data-calc="eq">=</button>
+
+                <button type="button" class="calc-key" style="grid-column: span 2;" data-calc="0">0</button>
+                <button type="button" class="calc-key" data-calc=".">.</button>
+                <button type="button" class="calc-key op" id="calc-fee-btn">+40</button>
+            </div>
+            <div class="calc-foot">
+                <button type="button" class="btn btn-dark" id="calc-copy">نسخ الناتج</button>
+                <button type="button" class="btn btn-primary" id="calc-apply-month">ترحيل للشهر النشط</button>
+            </div>
+        </div>
+    </div>
+
     <div id="sheet-detail" class="backdrop center-modal hidden">
         <div class="sheet">
             <div class="sheet-head">
@@ -346,7 +418,6 @@
         </div>
     </div>
 
-    <!-- Sheet: Add subscribers -->
     <div id="sheet-add" class="backdrop hidden">
         <div class="sheet">
             <div class="sheet-head">
@@ -357,15 +428,9 @@
                 <label>كل مشترك في سطر (الاسم - التليفون - العمارة):</label>
                 <textarea id="add-lines" placeholder="أحمد محمود - 01012345678 - عمارة 1"></textarea>
             </div>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-                <div class="field">
-                    <label>عمارة افتراضية (اختياري)</label>
-                    <input type="text" id="add-area" placeholder="مثال: عمارة 3">
-                </div>
-                <div class="field">
-                    <label>الترتيب (م) — اختياري</label>
-                    <input type="number" id="add-serial" min="1" placeholder="تلقائي في الآخر">
-                </div>
+            <div class="field">
+                <label>عمارة افتراضية (اختياري)</label>
+                <input type="text" id="add-area" placeholder="مثال: عمارة 3">
             </div>
             <button type="button" id="btn-save-add" class="btn btn-primary" style="width:100%;">✔ حفظ وإضافة</button>
         </div>
@@ -386,6 +451,17 @@
             let currentFilter = "all";
             let currentArea = "__ALL__";
             let toastTimer = null;
+            let calcExpr = "";
+
+            function updateDateTime() {
+                const now = new Date();
+                document.getElementById("live-date").textContent = now.toLocaleDateString("ar-EG", {
+                    weekday: "short", day: "numeric", month: "short", year: "numeric"
+                });
+                document.getElementById("live-time").textContent = now.toLocaleTimeString("ar-EG", {
+                    hour: "2-digit", minute: "2-digit"
+                });
+            }
 
             function toast(msg) {
                 const el = document.getElementById("toast");
@@ -455,6 +531,7 @@
                     }
                 } catch (e) {}
                 document.getElementById("fee-caption").textContent = "الاشتراك العام: " + state.monthlyFee + " ج.م";
+                document.getElementById("calc-fee-btn").textContent = "+" + state.monthlyFee;
             }
 
             function refreshMonthSelect() {
@@ -560,7 +637,14 @@
 
             window.closeSheet = function(id) {
                 document.getElementById(id).classList.add("hidden");
+                setNavActive("nav-list");
             };
+
+            function setNavActive(id) {
+                document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+                const target = document.getElementById(id);
+                if (target) target.classList.add("active");
+            }
 
             function openDetail(id) {
                 const sub = state.subscribers.find(s => String(s.id) === String(id));
@@ -588,6 +672,66 @@
                 document.getElementById("sheet-detail").classList.remove("hidden");
             }
 
+            function syncCalc(valText) {
+                document.getElementById("calc-expr").textContent = calcExpr;
+                if (valText !== undefined) document.getElementById("calc-val").textContent = String(valText);
+            }
+
+            function evalCalc() {
+                if (!calcExpr) return 0;
+                const safe = calcExpr.replace(/[^0-9+\-*/().]/g, "");
+                try {
+                    const r = Function('"use strict"; return (' + safe + ')')();
+                    if (!Number.isFinite(r)) { syncCalc("خطأ"); return null; }
+                    const rounded = Math.round(r * 100) / 100;
+                    document.getElementById("calc-expr").textContent = safe + " =";
+                    document.getElementById("calc-val").textContent = String(rounded);
+                    calcExpr = String(rounded);
+                    return rounded;
+                } catch {
+                    syncCalc("خطأ");
+                    return null;
+                }
+            }
+
+            document.querySelectorAll("[data-calc]").forEach(btn => {
+                btn.addEventListener("click", function() {
+                    const act = this.getAttribute("data-calc");
+                    if (act === "clear") { calcExpr = ""; syncCalc("0"); return; }
+                    if (act === "back") { calcExpr = calcExpr.slice(0, -1); syncCalc(calcExpr || "0"); return; }
+                    if (act === "eq") { evalCalc(); return; }
+                    const last = calcExpr.slice(-1);
+                    const ops = ["+", "-", "*", "/"];
+                    calcExpr = (ops.includes(last) && ops.includes(act)) ? calcExpr.slice(0, -1) + act : calcExpr + act;
+                    syncCalc();
+                });
+            });
+
+            document.getElementById("calc-fee-btn").addEventListener("click", function() {
+                calcExpr = calcExpr ? "(" + calcExpr + ")+" + state.monthlyFee : String(state.monthlyFee);
+                evalCalc();
+            });
+
+            document.getElementById("calc-copy").addEventListener("click", function() {
+                const v = document.getElementById("calc-val").textContent;
+                if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).catch(() => {});
+                toast("تم نسخ الناتج: " + v);
+            });
+
+            document.getElementById("calc-apply-month").addEventListener("click", function() {
+                const v = evalCalc();
+                if (v === null || !Number.isFinite(v)) return;
+                const detailOpen = !document.getElementById("sheet-detail").classList.contains("hidden");
+                if (detailOpen) {
+                    const inp = document.querySelector('#months-grid input[data-m="' + state.activeBillingMonth + '"]');
+                    if (inp) inp.value = v;
+                    closeSheet("sheet-calc");
+                    toast("تم الترحيل لخانة " + MONTHS[state.activeBillingMonth]);
+                } else {
+                    toast("افتح «الشهور» لمشترك أولاً أو انسخ الناتج");
+                }
+            });
+
             document.getElementById("active-month-sel").addEventListener("change", function() {
                 state.activeBillingMonth = Number(this.value);
                 saveState(false);
@@ -606,11 +750,6 @@
             });
 
             document.getElementById("list-wrap").addEventListener("click", function(e) {
-                const selHead = e.target.closest("[data-select-card]");
-                if (selHead) {
-                    openDetail(selHead.getAttribute("data-select-card"));
-                    return;
-                }
                 const payBtn = e.target.closest("[data-toggle-pay]");
                 if (payBtn) {
                     const sub = state.subscribers.find(s => String(s.id) === String(payBtn.getAttribute("data-toggle-pay")));
@@ -624,7 +763,9 @@
                     return;
                 }
                 const detBtn = e.target.closest("[data-open-detail]");
-                if (detBtn) openDetail(detBtn.getAttribute("data-open-detail"));
+                if (detBtn) { openDetail(detBtn.getAttribute("data-open-detail")); return; }
+                const selHead = e.target.closest("[data-select-card]");
+                if (selHead) openDetail(selHead.getAttribute("data-select-card"));
             });
 
             document.getElementById("btn-save-detail").addEventListener("click", function() {
@@ -669,20 +810,28 @@
                 closeSheet("sheet-detail");
             });
 
+            document.getElementById("nav-list").addEventListener("click", function() {
+                closeSheet("sheet-calc");
+                closeSheet("sheet-add");
+                setNavActive("nav-list");
+            });
+
+            document.getElementById("nav-calc").addEventListener("click", function() {
+                document.getElementById("sheet-calc").classList.remove("hidden");
+                setNavActive("nav-calc");
+            });
+
             document.getElementById("nav-add").addEventListener("click", function() {
                 document.getElementById("add-lines").value = "";
                 document.getElementById("add-area").value = "";
-                const serialInp = document.getElementById("add-serial");
-                serialInp.max = String(state.subscribers.length + 1);
-                serialInp.value = "";
                 document.getElementById("sheet-add").classList.remove("hidden");
+                setNavActive("nav-add");
             });
 
             document.getElementById("btn-save-add").addEventListener("click", function() {
                 const lines = document.getElementById("add-lines").value.split(/\r?\n/);
                 const defArea = document.getElementById("add-area").value.trim();
-                const reqSerial = Math.round(Number(document.getElementById("add-serial").value));
-                const newSubs = [];
+                let added = 0;
                 lines.forEach((line, idx) => {
                     const t = line.trim();
                     if (!t) return;
@@ -695,20 +844,14 @@
                         if (!phone && /^01[0125]\d{8}$/.test(d)) phone = d;
                         else notes.push(parts[i]);
                     }
-                    newSubs.push({
+                    state.subscribers.push({
                         id: Date.now() + idx + Math.random(),
                         name, phone, note: notes.join(" - ") || defArea,
                         customFee: 0, payments: Array(12).fill(0)
                     });
+                    added++;
                 });
-                const added = newSubs.length;
                 if (added > 0) {
-                    if (reqSerial >= 1) {
-                        const insertIdx = Math.min(state.subscribers.length, reqSerial - 1);
-                        state.subscribers.splice(insertIdx, 0, ...newSubs);
-                    } else {
-                        state.subscribers.push(...newSubs);
-                    }
                     saveState(false);
                     refreshAreas();
                     refreshStats();
@@ -761,15 +904,28 @@
                 r.readAsText(f);
             });
 
-            if ("serviceWorker" in navigator) {
-                navigator.serviceWorker.register("./sw.js").catch(function() {});
+            function syncHeaderOffset() {
+                const hdr = document.querySelector(".app-header");
+                if (hdr) {
+                    document.documentElement.style.setProperty("--header-h", hdr.offsetHeight + "px");
+                }
             }
+            window.addEventListener("resize", syncHeaderOffset);
 
             loadState();
+            updateDateTime();
+            setInterval(() => { updateDateTime(); syncHeaderOffset(); }, 30000);
             refreshMonthSelect();
             refreshAreas();
             refreshStats();
             renderList();
+            syncHeaderOffset();
+
+            if ('serviceWorker' in navigator) {
+                window.addEventListener('load', function() {
+                    navigator.serviceWorker.register('./sw.js').catch(function() {});
+                });
+            }
         })();
     </script>
 </body>
