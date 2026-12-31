@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
     <title>تحصيل الدش — الموبايل</title>
     <style>
         :root {
@@ -28,20 +29,25 @@
             --amber-border: #fde68a;
         }
         * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-        body {
+        html, body {
             font-family: -apple-system, BlinkMacSystemFont, Tahoma, Arial, sans-serif;
             background: var(--bg);
             color: var(--text);
             padding-bottom: 84px;
             line-height: 1.45;
+            overflow-x: clip;
         }
         input, select, button, textarea { font-family: inherit; }
         input[type=number]::-webkit-inner-spin-button,
         input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
         input[type=number] { -moz-appearance: textfield; }
 
-        .app-header {
+        .sticky-top {
             position: sticky; top: 0; z-index: 30;
+            background: var(--bg);
+            border-bottom: 1px solid var(--border-light);
+        }
+        .app-header {
             background: var(--card);
             border-bottom: 1px solid var(--border-light);
             padding: 10px 12px;
@@ -82,7 +88,8 @@
         .stat-box strong { font-size: 13px; font-weight: 800; }
 
         .search-bar {
-            padding: 10px 12px 6px;
+            background: var(--bg);
+            padding: 8px 12px 8px;
             display: flex; flex-direction: column; gap: 8px;
         }
         .search-row { display: flex; gap: 6px; }
@@ -109,7 +116,7 @@
         }
         .chip.active { background: #0f172a; color: #fff; border-color: #0f172a; }
 
-        .list-wrap { padding: 4px 12px; display: flex; flex-direction: column; gap: 8px; }
+        .list-wrap { padding: 8px 12px 4px; display: flex; flex-direction: column; gap: 8px; }
 
         .sub-card {
             background: var(--card);
@@ -120,7 +127,6 @@
         }
         .sub-card.is-paid { border-right: 4px solid var(--green); }
         .sub-card.is-due { border-right: 4px solid var(--red); }
-
 
         .card-head {
             display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
@@ -231,6 +237,7 @@
 </head>
 <body>
 
+    <div class="sticky-top">
     <header class="app-header">
         <div class="header-top">
             <div class="brand">
@@ -275,6 +282,7 @@
             <button type="button" class="chip" data-filter="custom">اشتراك خاص</button>
         </div>
     </section>
+    </div>
 
     <main id="list-wrap" class="list-wrap"></main>
 
@@ -349,9 +357,15 @@
                 <label>كل مشترك في سطر (الاسم - التليفون - العمارة):</label>
                 <textarea id="add-lines" placeholder="أحمد محمود - 01012345678 - عمارة 1"></textarea>
             </div>
-            <div class="field">
-                <label>عمارة افتراضية (اختياري)</label>
-                <input type="text" id="add-area" placeholder="مثال: عمارة 3">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                <div class="field">
+                    <label>عمارة افتراضية (اختياري)</label>
+                    <input type="text" id="add-area" placeholder="مثال: عمارة 3">
+                </div>
+                <div class="field">
+                    <label>الترتيب (م) — اختياري</label>
+                    <input type="number" id="add-serial" min="1" placeholder="تلقائي في الآخر">
+                </div>
             </div>
             <button type="button" id="btn-save-add" class="btn btn-primary" style="width:100%;">✔ حفظ وإضافة</button>
         </div>
@@ -658,13 +672,17 @@
             document.getElementById("nav-add").addEventListener("click", function() {
                 document.getElementById("add-lines").value = "";
                 document.getElementById("add-area").value = "";
+                const serialInp = document.getElementById("add-serial");
+                serialInp.max = String(state.subscribers.length + 1);
+                serialInp.value = "";
                 document.getElementById("sheet-add").classList.remove("hidden");
             });
 
             document.getElementById("btn-save-add").addEventListener("click", function() {
                 const lines = document.getElementById("add-lines").value.split(/\r?\n/);
                 const defArea = document.getElementById("add-area").value.trim();
-                let added = 0;
+                const reqSerial = Math.round(Number(document.getElementById("add-serial").value));
+                const newSubs = [];
                 lines.forEach((line, idx) => {
                     const t = line.trim();
                     if (!t) return;
@@ -677,14 +695,20 @@
                         if (!phone && /^01[0125]\d{8}$/.test(d)) phone = d;
                         else notes.push(parts[i]);
                     }
-                    state.subscribers.push({
+                    newSubs.push({
                         id: Date.now() + idx + Math.random(),
                         name, phone, note: notes.join(" - ") || defArea,
                         customFee: 0, payments: Array(12).fill(0)
                     });
-                    added++;
                 });
+                const added = newSubs.length;
                 if (added > 0) {
+                    if (reqSerial >= 1) {
+                        const insertIdx = Math.min(state.subscribers.length, reqSerial - 1);
+                        state.subscribers.splice(insertIdx, 0, ...newSubs);
+                    } else {
+                        state.subscribers.push(...newSubs);
+                    }
                     saveState(false);
                     refreshAreas();
                     refreshStats();
@@ -737,6 +761,10 @@
                 r.readAsText(f);
             });
 
+            if ("serviceWorker" in navigator) {
+                navigator.serviceWorker.register("./sw.js").catch(function() {});
+            }
+
             loadState();
             refreshMonthSelect();
             refreshAreas();
@@ -744,9 +772,5 @@
             renderList();
         })();
     </script>
-<script>
-if ('serviceWorker' in navigator) {
-  navigator.serviceWorker.register('./sw.js');
-}
-</script></body>
+</body>
 </html>
